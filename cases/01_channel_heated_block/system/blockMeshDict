@@ -1,0 +1,114 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  OpenFOAM
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+scale   1;
+
+vertices
+(
+    // Bottom plane (y = 0)
+    (0.00 0.00 0.00) // 0
+    (0.08 0.00 0.00) // 1
+    (0.12 0.00 0.00) // 2
+    (0.20 0.00 0.00) // 3
+
+    // Top plane (y = 0.02)
+    (0.00 0.02 0.00) // 4
+    (0.08 0.02 0.00) // 5
+    (0.12 0.02 0.00) // 6
+    (0.20 0.02 0.00) // 7
+
+    // Back plane (z = 0.001) - Bottom
+    (0.00 0.00 0.001) // 8
+    (0.08 0.00 0.001) // 9
+    (0.12 0.00 0.001) // 10
+    (0.20 0.00 0.001) // 11
+
+    // Back plane (z = 0.001) - Top
+    (0.00 0.02 0.001) // 12
+    (0.08 0.02 0.001) // 13
+    (0.12 0.02 0.001) // 14
+    (0.20 0.02 0.001) // 15
+);
+
+blocks
+(
+    hex (0 1 5 4 8 9 13 12) (40 25 1) simpleGrading (1 1 1)   // Upstream
+    hex (1 2 6 5 9 10 14 13) (30 25 1) simpleGrading (1 1 1)  // Heated section
+    hex (2 3 7 6 10 11 15 14) (50 25 1) simpleGrading (1 1 1) // Downstream
+);
+
+edges
+(
+);
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces
+        (
+            (0 4 12 8)
+        );
+    }
+    outlet
+    {
+        type patch;
+        faces
+        (
+            (3 11 15 7)
+        );
+    }
+    heated_wall
+    {
+        type wall;
+        faces
+        (
+            (1 9 10 2)
+        );
+    }
+    adiabatic_walls
+    {
+        type wall;
+        faces
+        (
+            (0 8 9 1)
+            (2 10 11 3)
+            (4 5 13 12)
+            (5 6 14 13)
+            (6 7 15 14)
+        );
+    }
+    frontAndBack
+    {
+        type empty;
+        faces
+        (
+            (0 1 5 4)
+            (1 2 6 5)
+            (2 3 7 6)
+            (8 12 13 9)
+            (9 13 14 10)
+            (10 14 15 11)
+        );
+    }
+);
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //
