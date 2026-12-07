@@ -1,0 +1,16 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1
+
+# Source OpenFOAM run functions if available
+if [ -n "$WM_PROJECT_DIR" ] && [ -f "$WM_PROJECT_DIR/bin/tools/RunFunctions" ]; then
+    . "$WM_PROJECT_DIR/bin/tools/RunFunctions"
+fi
+
+# Generate mesh
+blockMesh > log.blockMesh 2>&1
+
+# Run solver
+SOLVER=$(foamDictionary -entry application -value system/controlDict 2>/dev/null)
+[ -z "$SOLVER" ] && SOLVER="buoyantSimpleFoam"
+
+"$SOLVER" > "log.$SOLVER" 2>&1
